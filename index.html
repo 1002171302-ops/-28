@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משחק זיכרון מילים - כיתה ד'</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for Hebrew and Arabic -->
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Rubik', 'Cairo', sans-serif;
+            background-color: #f0f7ff;
+        }
+        /* Card Flip Animation Styles */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .preserve-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden pb-10">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-white shadow-md py-4 px-6 mb-6">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="bg-indigo-600 text-white p-2.5 rounded-2xl shadow-md">
+                    <i class="fa-solid fa-brain text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black text-indigo-900">מִשְׂחַק הַזִּכָּרוֹן הַגָּדוֹל</h1>
+                    <p class="text-xs md:text-sm text-gray-500 font-medium">עברית - ערבית לכיתה ד' 📚 لُعْبَةُ الذَّاكِرَةِ</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 space-x-reverse">
+                <button id="sound-toggle" class="p-3 bg-gray-100 hover:bg-indigo-100 text-indigo-700 rounded-full transition-colors duration-200" title="השתק/הפעל צלילים">
+                    <i id="sound-icon" class="fa-solid fa-volume-high text-lg"></i>
+                </button>
+                <button id="help-btn" class="p-3 bg-gray-100 hover:bg-indigo-100 text-indigo-700 rounded-full transition-colors duration-200" title="מדריך למשתמש">
+                    <i class="fa-solid fa-question text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4">
+        
+        <!-- ================= LOBBY SCREEN ================= -->
+        <div id="lobby-screen" class="bg-white rounded-3xl p-6 md:p-10 shadow-xl border-4 border-indigo-100 max-w-2xl mx-auto transform transition duration-300">
+            <div class="text-center mb-8">
+                <span class="inline-block bg-yellow-100 text-yellow-800 text-sm font-bold px-4 py-1.5 rounded-full mb-3 shadow-sm">לומדים ומשחקים יחד! 🎮</span>
+                <h2 class="text-3xl font-extrabold text-indigo-900">בואו נתחיל לשחק!</h2>
+                <p class="text-gray-600 mt-2">בחרו קטגוריה ודרגת קושי כדי להתחיל לתרגל את מילות המפתח בעברית.</p>
+            </div>
+
+            <!-- Configuration Form -->
+            <div class="space-y-6">
+                <!-- 1. Category Selection -->
+                <div>
+                    <label class="block text-indigo-950 font-bold mb-3 text-lg"><i class="fa-solid fa-tags text-indigo-500 ml-2"></i>1. בחרו קבוצת מילים:</label>
+                    <div id="category-grid" class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <!-- Categorires will be dynamically injected here -->
+                    </div>
+                </div>
+
+                <!-- 2. Difficulty / Number of Pairs -->
+                <div>
+                    <label class="block text-indigo-950 font-bold mb-3 text-lg"><i class="fa-solid fa-layer-group text-indigo-500 ml-2"></i>2. בחרו מספר מילים במשחק:</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button type="button" data-pairs="6" class="difficulty-btn py-3 px-4 bg-white hover:bg-indigo-50 text-indigo-900 border-2 border-indigo-100 rounded-2xl font-bold transition duration-200 shadow-sm flex flex-col items-center">
+                            <span class="text-xl">קל</span>
+                            <span class="text-xs text-gray-500 mt-1">6 זוגות (12 קלפים)</span>
+                        </button>
+                        <button type="button" data-pairs="12" class="difficulty-btn py-3 px-4 bg-indigo-600 text-white border-2 border-indigo-600 rounded-2xl font-bold transition duration-200 shadow-lg flex flex-col items-center ring-4 ring-indigo-200">
+                            <span class="text-xl">בינוני</span>
+                            <span class="text-xs text-indigo-100 mt-1">12 זוגות (24 קלפים)</span>
+                        </button>
+                        <button type="button" data-pairs="18" class="difficulty-btn py-3 px-4 bg-white hover:bg-indigo-50 text-indigo-900 border-2 border-indigo-100 rounded-2xl font-bold transition duration-200 shadow-sm flex flex-col items-center">
+                            <span class="text-xl">קשה</span>
+                            <span class="text-xs text-gray-500 mt-1">18 זוגות (36 קלפים)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Helper Settings (Visual Hints) -->
+                <div class="bg-indigo-50 rounded-2xl p-4 flex items-center justify-between">
+                    <div class="flex items-center space-x-3 space-x-reverse">
+                        <div class="bg-indigo-100 text-indigo-700 p-2 rounded-xl">
+                            <i class="fa-regular fa-image text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-indigo-950 text-sm">הצג תמונות (רמז ויזואלי)</p>
+                            <p class="text-xs text-gray-500">עוזר להתאים את המילים בקלות בעזרת ציורים זהים</p>
+                        </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input id="hint-toggle" type="checkbox" checked class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                    </label>
+                </div>
+
+                <!-- Start Action Button -->
+                <button id="start-btn" class="w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xl rounded-2xl shadow-xl shadow-emerald-200 hover:shadow-none transition-all duration-200 transform hover:-translate-y-1">
+                    בואו נשחק! <i class="fa-solid fa-play mr-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= PLAYING ARENA SCREEN ================= -->
+        <div id="game-screen" class="hidden space-y-6">
+            
+            <!-- Game Dashboard -->
+            <div class="bg-white rounded-2xl p-4 shadow-md flex flex-wrap gap-4 items-center justify-between">
+                <!-- Back Button -->
+                <button id="back-to-lobby" class="px-4 py-2 text-indigo-700 hover:bg-indigo-50 rounded-xl font-bold transition duration-150 flex items-center space-x-1 space-x-reverse">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>חזרה לתפריט</span>
+                </button>
+
+                <!-- Current Category & Mode info -->
+                <div class="text-center md:text-right">
+                    <span id="game-cat-badge" class="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full">בית הספר</span>
+                    <h3 id="game-title-info" class="font-bold text-indigo-950 mt-1">מתאימים עברית לערבית</h3>
+                </div>
+
+                <!-- Live Counters -->
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <div class="bg-amber-50 px-4 py-2 rounded-xl text-center border border-amber-100 min-w-[70px]">
+                        <span class="block text-xs text-amber-700 font-semibold">מהלכים</span>
+                        <span id="moves-counter" class="text-lg font-bold text-amber-900">0</span>
+                    </div>
+                    <div class="bg-emerald-50 px-4 py-2 rounded-xl text-center border border-emerald-100 min-w-[70px]">
+                        <span class="block text-xs text-emerald-700 font-semibold">הצלחות</span>
+                        <span id="score-counter" class="text-lg font-bold text-emerald-900">0 / 0</span>
+                    </div>
+                    <div class="bg-rose-50 px-4 py-2 rounded-xl text-center border border-rose-100 min-w-[70px]">
+                        <span class="block text-xs text-rose-700 font-semibold">זמן זורם</span>
+                        <span id="timer-counter" class="text-lg font-bold text-rose-900">00:00</span>
+                    </div>
+                </div>
+
+                <!-- Reset Button -->
+                <button id="reset-btn" class="p-3 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl transition duration-150" title="אתחל משחק מחדש">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+
+            <!-- Interactive Cards Grid Container -->
+            <div id="cards-grid" class="grid gap-3 md:gap-4 justify-center">
+                <!-- Game cards will be dynamically injected here based on difficulty -->
+            </div>
+        </div>
+
+        <!-- ================= VICTORY MODAL ================= -->
+        <div id="victory-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 animate-fade-in">
+            <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border-4 border-emerald-400 text-center transform scale-95 transition-transform duration-300">
+                <!-- Celebration Icon -->
+                <div class="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 text-5xl animate-bounce">
+                    🏆
+                </div>
+
+                <h2 class="text-3xl font-black text-emerald-950 mb-2">כָּל הַכָּבוֹד! 🎉</h2>
+                <h3 class="text-xl font-bold text-indigo-900 mb-6">أَحْسَنْتُمْ! عَمَلٌ رَائِعٌ!</h3>
+                <p class="text-gray-600 mb-6">הצלחתם להתאים את כל המילים בהצלחה מרובה!</p>
+
+                <!-- Stats summary -->
+                <div class="grid grid-cols-3 gap-3 mb-8 bg-gray-50 p-4 rounded-2xl">
+                    <div>
+                        <span class="block text-xs text-gray-500">זמן כולל</span>
+                        <span id="final-time" class="text-lg font-extrabold text-indigo-900">00:00</span>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-gray-500">מהלכים</span>
+                        <span id="final-moves" class="text-lg font-extrabold text-indigo-900">0</span>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-gray-500">אחוז הצלחה</span>
+                        <span id="final-accuracy" class="text-lg font-extrabold text-indigo-900">100%</span>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="space-y-3">
+                    <button id="play-again-btn" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-lg transition duration-200">
+                        לשחק פעם נוספת 🔄
+                    </button>
+                    <button id="close-victory-btn" class="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-2xl transition duration-200">
+                        חזרה לתפריט הראשי 🏠
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= HELP / MANUAL MODAL ================= -->
+        <div id="help-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+            <div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl">
+                <div class="flex justify-between items-start mb-4">
+                    <h2 class="text-2xl font-black text-indigo-950">כיצד משחקים? 🤔</h2>
+                    <button id="close-help-btn" class="text-gray-400 hover:text-gray-600 transition-colors"><i class="fa-solid fa-xmark text-xl"></i></button>
+                </div>
+                
+                <div class="space-y-4 text-gray-600 text-sm md:text-base">
+                    <p class="font-semibold text-indigo-900">ברוכים הבאים למשחק הזיכרון בעברית ובערבית!</p>
+                    <div class="space-y-2">
+                        <div class="flex items-start space-x-2 space-x-reverse">
+                            <span class="bg-indigo-100 text-indigo-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                            <p>כל זוג מורכב מקלף **בעברית** (צבע כחול-אינדיגו) וקלף **בערבית** (צבע ירוק-סגול) עם פירוש המילה.</p>
+                        </div>
+                        <div class="flex items-start space-x-2 space-x-reverse">
+                            <span class="bg-indigo-100 text-indigo-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                            <p>בלחיצה על קלף בעברית, תוכלו **לשמוע את הגיית המילה בקול** כדי ללמוד כיצד לבטא אותה נכון!</p>
+                        </div>
+                        <div class="flex items-start space-x-2 space-x-reverse">
+                            <span class="bg-indigo-100 text-indigo-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                            <p>אם בחרתם **"הצג תמונות"**, על שני הקלפים התואמים יופיע אותו אימוג'י שיעזור לכם כרמז ויזואלי.</p>
+                        </div>
+                        <div class="flex items-start space-x-2 space-x-reverse">
+                            <span class="bg-indigo-100 text-indigo-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                            <p>אם הצלחתם להתאים - הקלפים יישארו פתוחים. המטרה היא לפתוח את כל הקלפים במינימום זמן ומהלכים!</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="close-help-ok-btn" class="w-full mt-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl transition duration-150">
+                    הבנתי, בואו נתחיל! 👍
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer of Page -->
+    <footer class="mt-8 text-center text-xs text-gray-400">
+        <p>פותח באהבה עבור תלמידי כיתה ד' בבתי ספר ערביים • השפה העברית כשפה שנייה ♥️</p>
+    </footer>
+
+    <!-- Audio Synthesis and Game Logic -->
+    <script>
+        // --- 50 WORDS DATA SET ---
+        const ALL_WORDS = [
+            // --- 🎒 בבית הספר ובכיתה ---
+            { id: 1, category: "school", hebrew: "מִקְצוֹעַ", arabic: "מַאדַּה דִרַאסִיַּה (مَادَّة دِرَاسِيَّة)", emoji: "📚" },
+            { id: 2, category: "school", hebrew: "שִׁעוּרֵי בַּיִת", arabic: "וַאגִ'בַּאת מַנְזִלִיַּה (وَاجِبَات مَنْزِلِيَّة)", emoji: "✍️" },
+            { id: 3, category: "school", hebrew: "הַפְסָקָה", arabic: "פֻרְצַה / אִסְתִירַאחַה (فُرْصَة / اِسْتِرَاحَة)", emoji: "🔔" },
+            { id: 4, category: "school", hebrew: "מִבְחָן", arabic: "אִמְתִחַאן (اِمْتِحَان)", emoji: "📝" },
+            { id: 5, category: "school", hebrew: "מַחְשֵׁב", arabic: "חַאסוּבּ (حَاسُوب)", emoji: "💻" },
+            { id: 6, category: "school", hebrew: "סִפְרִיָּה", arabic: "מַכְתַבַּה (مَكْتَبَة)", emoji: "🏛️" },
+            { id: 7, category: "school", hebrew: "חָבֵר", arabic: "צַדִיק (صَدِيق)", emoji: "🤝" },
+            { id: 8, category: "school", hebrew: "מוֹרֶה", arabic: "מֻעַלִּם (مُعَلِّم)", emoji: "👨‍🏫" },
+            { id: 9, category: "school", hebrew: "כִּתָּה", arabic: "צַף (صَف)", emoji: "🏫" },
+            { id: 10, category: "school", hebrew: "טֶקְסְט / קֶטַע", arabic: "נַץּ / קִטְעַה (نَص / قِطْعَة)", emoji: "📖" },
+
+            // --- 🏃‍♂️ מילות פעולה / פעלים ---
+            { id: 11, category: "verbs", hebrew: "לוֹמֵד", arabic: "יַתַעַלַּם (يَتَعَلَّم)", emoji: "🧠" },
+            { id: 12, category: "verbs", hebrew: "כּוֹתֵב", arabic: "יַכְתֻבּ (يَكْتُب)", emoji: "✏️" },
+            { id: 13, category: "verbs", hebrew: "קוֹרֵא", arabic: "יַקְרַא (يَقْرَأ)", emoji: "📚" },
+            { id: 14, category: "verbs", hebrew: "מֵבִין", arabic: "יַפְהַם (يَفْهَم)", emoji: "💡" },
+            { id: 15, category: "verbs", hebrew: "שׁוֹאֵל", arabic: "יַסְאַל (يَسْأَل)", emoji: "❓" },
+            { id: 16, category: "verbs", hebrew: "עוֹנֶה", arabic: "יֻגִ'יבּ (يُجِيب)", emoji: "💬" },
+            { id: 17, category: "verbs", hebrew: "מְשַׂחֵק", arabic: "יַלְעַבּ (يَلْعَب)", emoji: "⚽" },
+            { id: 18, category: "verbs", hebrew: "עוֹזֵר", arabic: "יֻסַאעִד (يُسَاعِد)", emoji: "🤝" },
+            { id: 19, category: "verbs", hebrew: "הוֹלֵךְ", arabic: "יַדְ'הַבּ (يَذْهَب)", emoji: "🚶" },
+            { id: 20, category: "verbs", hebrew: "רוֹצֶה", arabic: "יֻרִיד (يُرِيد)", emoji: "🙋" },
+
+            // --- 📝 הוראות למבחנים ולתרגילים ---
+            { id: 21, category: "instructions", hebrew: "הַקִּיפוּ", arabic: "דַעוּ דַאאִרַה (ضَعُوا دَائِرَة)", emoji: "⭕" },
+            { id: 22, category: "instructions", hebrew: "מִתְחוּ קַו", arabic: "מֻדּוּ חַ'טַּן (مُدُّوا خَطًّا)", emoji: "📏" },
+            { id: 23, category: "instructions", hebrew: "כִּתְבוּ", arabic: "אֻכְתֻבּוּ (اُكْتُبُوا)", emoji: "✍️" },
+            { id: 24, category: "instructions", hebrew: "הַתְאִימוּ", arabic: "לַאאִמוּ / טַאבִּקוּ (لَائِمُوا / طَابِقُوا)", emoji: "🧩" },
+            { id: 25, category: "instructions", hebrew: "קִרְאוּ", arabic: "אִקְרַאוּ (اِقْرَؤُوا)", emoji: "🗣️" },
+            { id: 26, category: "instructions", hebrew: "עֲנוּ", arabic: "אגִ'יבּוּ (أَجِيبُوا)", emoji: "🙋‍♂️" },
+            { id: 27, category: "instructions", hebrew: "הַשְׁלִימוּ", arabic: "אכְמִלוּ (أَكْمِلُوا)", emoji: "➕" },
+            { id: 28, category: "instructions", hebrew: "בַּחֲרוּ", arabic: "אִחְ'תַארוּ (اِخْتَارُوا)", emoji: "👉" },
+            { id: 29, category: "instructions", hebrew: "הַסְבִּירוּ", arabic: "אִשְׁרַחוּ (اِشْرَحُوا)", emoji: "💬" },
+            { id: 30, category: "instructions", hebrew: "נָכוֹן / לֹא נָכוֹן", arabic: "צַחִיח / חַ'טַא (صَحِيح / خَطَأ)", emoji: "✅❌" },
+
+            // --- ❓ מילות שאלה ---
+            { id: 31, category: "questions", hebrew: "לָמָּה / מַדּוּעַ", arabic: "לִמַאדַ'א (لِمَاذَا)", emoji: "🤔" },
+            { id: 32, category: "questions", hebrew: "אֵיךְ / כֵּיצַד", arabic: "כַּיְפַ (كَيْفَ)", emoji: "🛠️" },
+            { id: 33, category: "questions", hebrew: "מִי", arabic: "מַן (مَنْ)", emoji: "👤" },
+            { id: 34, category: "questions", hebrew: "מָה", arabic: "מַאדַ'א / מַא (مَاذَا / مَا)", emoji: "🤷" },
+            { id: 35, category: "questions", hebrew: "מָתַי", arabic: "מַתַא (مَتَى)", emoji: "⏰" },
+            { id: 36, category: "questions", hebrew: "אֵיפֹה", arabic: "אַיְנַ (أَيْنَ)", emoji: "📍" },
+
+            // --- ❤️ רגשות ותכונות ---
+            { id: 37, category: "feelings", hebrew: "שָׂמֵחַ", arabic: "סַעִיד (سَعِيد)", emoji: "😊" },
+            { id: 38, category: "feelings", hebrew: "עָצוּב", arabic: "חַזִין (حَزِين)", emoji: "😢" },
+            { id: 39, category: "feelings", hebrew: "כּוֹעֵס", arabic: "עַ'אדִבּ (غَاضِب)", emoji: "😡" },
+            { id: 40, category: "feelings", hebrew: "מְפֻחָד", arabic: "חַ'אאִף (خَائِف)", emoji: "😨" },
+            { id: 41, category: "feelings", hebrew: "חָכָם", arabic: "דַ'כִּיّ (ذَكِيّ)", emoji: "🎓" },
+            { id: 42, category: "feelings", hebrew: "חָדָשׁ", arabic: "גַ'דִיד (جَدِيد)", emoji: "✨" },
+            { id: 43, category: "feelings", hebrew: "יָפֶה", arabic: "גַ'מִיל (جَمِيل)", emoji: "🌸" },
+
+            // --- 🏡 בית, משפחה וסביבה ---
+            { id: 44, category: "home", hebrew: "מִשְׁפָּחָה", arabic: "עַאאִלַה / אֻסְרַה (عَائِلَة / أُسْرَة)", emoji: "👨‍👩‍👧‍👦" },
+            { id: 45, category: "home", hebrew: "בַּיִת", arabic: "בַּיְת / מַנְזִל (بَيْت / مَنْزِل)", emoji: "🏠" },
+            { id: 46, category: "home", hebrew: "שָׁכֵן", arabic: "גַ'אר (جَار)", emoji: "👥" },
+            { id: 47, category: "home", hebrew: "עִיר", arabic: "מַדִינַה (مَدِينَة)", emoji: "🏙️" },
+            { id: 48, category: "home", hebrew: "כְּפָר", arabic: "קַרְיַה (قَرْيَة)", emoji: "🏡" },
+            { id: 49, category: "home", hebrew: "רְחוֹב", arabic: "שַׁארִע (شَارِع)", emoji: "🛣️" },
+            { id: 50, category: "home", hebrew: "זְמַן", arabic: "וַקְת (وَقْت)", emoji: "⏳" }
+        ];
+
+        const CATEGORIES = {
+            all: { label: "הכול פתוח!", icon: "🌟", color: "bg-indigo-50 border-indigo-200 text-indigo-900" },
+            school: { label: "בית ספר וכיתה", icon: "🎒", color: "bg-rose-50 border-rose-200 text-rose-900" },
+            verbs: { label: "פעלים ועשייה", icon: "🏃‍♂️", color: "bg-emerald-50 border-emerald-200 text-emerald-900" },
+            instructions: { label: "הוראות ומבחנים", icon: "📝", color: "bg-amber-50 border-amber-200 text-amber-900" },
+            questions: { label: "מילות שאלה", icon: "❓", color: "bg-purple-50 border-purple-200 text-purple-900" },
+            feelings: { label: "רגשות ותכונות", icon: "❤️", color: "bg-pink-50 border-pink-200 text-pink-900" },
+            home: { label: "בית וסביבה", icon: "🏡", color: "bg-sky-50 border-sky-200 text-sky-900" }
+        };
+
+        // --- WEB AUDIO API FOR SOUND SYNTHESIS ---
+        let audioCtx = null;
+        let isSoundMuted = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (isSoundMuted) return;
+            initAudio();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'flip') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(800, now + 0.1);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'match') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                osc.frequency.setValueAtTime(1046.50, now + 0.3); // C6
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.55);
+                osc.start(now);
+                osc.stop(now + 0.6);
+            } else if (type === 'mismatch') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(120, now + 0.25);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'win') {
+                // Happy celebration melody
+                const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 523.25, 659.25];
+                const durs = [0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.4];
+                let timeOffset = 0;
+                notes.forEach((freq, idx) => {
+                    const oscNote = audioCtx.createOscillator();
+                    const gainNote = audioCtx.createGain();
+                    oscNote.connect(gainNote);
+                    gainNote.connect(audioCtx.destination);
+                    oscNote.type = 'triangle';
+                    oscNote.frequency.setValueAtTime(freq, now + timeOffset);
+                    gainNote.gain.setValueAtTime(0.15, now + timeOffset);
+                    gainNote.gain.linearRampToValueAtTime(0.01, now + timeOffset + durs[idx]);
+                    oscNote.start(now + timeOffset);
+                    oscNote.stop(now + timeOffset + durs[idx]);
+                    timeOffset += durs[idx] - 0.02;
+                });
+            }
+        }
+
+        // --- TEXT TO SPEECH (HEBREW ACCENT) ---
+        function speakHebrew(text) {
+            if (isSoundMuted) return;
+            if ('speechSynthesis' in window) {
+                // Cancel current speech
+                window.speechSynthesis.cancel();
+                const cleanText = text.replace(/[\u0591-\u05C7]/g, ""); // strip nikud for cleaner TTS compatibility
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'he-IL';
+                utterance.rate = 0.85; // slightly slower for language learners
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // --- GAME STATE ---
+        let selectedCategory = 'all';
+        let selectedPairsCount = 12;
+        let showHints = true;
+        
+        let cards = [];
+        let flippedCards = [];
+        let matchedCount = 0;
+        let moves = 0;
+        let timerInterval = null;
+        let secondsElapsed = 0;
+        let isProcessing = false;
+
+        // --- DOM ELEMENTS ---
+        const lobbyScreen = document.getElementById('lobby-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const cardsGrid = document.getElementById('cards-grid');
+        const categoryGrid = document.getElementById('category-grid');
+        
+        const movesCounter = document.getElementById('moves-counter');
+        const scoreCounter = document.getElementById('score-counter');
+        const timerCounter = document.getElementById('timer-counter');
+        const gameCatBadge = document.getElementById('game-cat-badge');
+        
+        const soundToggle = document.getElementById('sound-toggle');
+        const soundIcon = document.getElementById('sound-icon');
+        const hintToggle = document.getElementById('hint-toggle');
+        const startBtn = document.getElementById('start-btn');
+        const backToLobbyBtn = document.getElementById('back-to-lobby');
+        const resetBtn = document.getElementById('reset-btn');
+        
+        // Modals
+        const victoryModal = document.getElementById('victory-modal');
+        const finalTime = document.getElementById('final-time');
+        const finalMoves = document.getElementById('final-moves');
+        const finalAccuracy = document.getElementById('final-accuracy');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        const closeVictoryBtn = document.getElementById('close-victory-btn');
+        
+        const helpBtn = document.getElementById('help-btn');
+        const helpModal = document.getElementById('help-modal');
+        const closeHelpBtn = document.getElementById('close-help-btn');
+        const closeHelpOkBtn = document.getElementById('close-help-ok-btn');
+
+        // --- INIT LOBBY ---
+        function initLobby() {
+            // Render categories
+            categoryGrid.innerHTML = '';
+            Object.entries(CATEGORIES).forEach(([key, value]) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `category-btn p-4 rounded-2xl border-2 transition duration-200 text-right flex flex-col justify-between h-24 shadow-sm ${
+                    selectedCategory === key 
+                    ? 'border-indigo-600 ring-4 ring-indigo-200 ' + value.color
+                    : 'border-gray-200 bg-white hover:bg-gray-50'
+                }`;
+                btn.dataset.category = key;
+                btn.innerHTML = `
+                    <span class="text-2xl">${value.icon}</span>
+                    <span class="font-extrabold text-sm block mt-1">${value.label}</span>
+                `;
+                btn.addEventListener('click', () => selectCategory(key));
+                categoryGrid.appendChild(btn);
+            });
+
+            // Handle Difficulty Buttons
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                const pairs = parseInt(btn.dataset.pairs);
+                if (pairs === selectedPairsCount) {
+                    btn.className = "difficulty-btn py-3 px-4 bg-indigo-600 text-white border-2 border-indigo-600 rounded-2xl font-bold transition duration-200 shadow-lg flex flex-col items-center ring-4 ring-indigo-200";
+                } else {
+                    btn.className = "difficulty-btn py-3 px-4 bg-white hover:bg-indigo-50 text-indigo-900 border-2 border-indigo-100 rounded-2xl font-bold transition duration-200 shadow-sm flex flex-col items-center";
+                }
+                
+                btn.onclick = () => {
+                    selectedPairsCount = pairs;
+                    initLobby();
+                    playSound('flip');
+                };
+            });
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            initLobby();
+            playSound('flip');
+        }
+
+        // --- GAME MECHANICS ---
+        function startNewGame() {
+            // 1. Filter and Pick words
+            let filtered = ALL_WORDS;
+            if (selectedCategory !== 'all') {
+                filtered = ALL_WORDS.filter(w => w.category === selectedCategory);
+            }
+
+            // Shuffle words set
+            const shuffledSet = [...filtered].sort(() => Math.random() - 0.5);
+            
+            // Slice based on selected pairs count
+            const actualPairs = Math.min(selectedPairsCount, shuffledSet.length);
+            const gameWords = shuffledSet.slice(0, actualPairs);
+
+            // Create cards (One Hebrew, One Arabic)
+            cards = [];
+            gameWords.forEach(word => {
+                // Card A - Hebrew
+                cards.push({
+                    id: `hebrew_${word.id}`,
+                    wordId: word.id,
+                    text: word.hebrew,
+                    lang: 'he',
+                    emoji: word.emoji,
+                    matched: false,
+                    flipped: false
+                });
+                // Card B - Arabic
+                cards.push({
+                    id: `arabic_${word.id}`,
+                    wordId: word.id,
+                    text: word.arabic,
+                    lang: 'ar',
+                    emoji: word.emoji,
+                    matched: false,
+                    flipped: false
+                });
+            });
+
+            // Shuffle Cards
+            cards.sort(() => Math.random() - 0.5);
+
+            // Reset scores & counters
+            moves = 0;
+            matchedCount = 0;
+            secondsElapsed = 0;
+            flippedCards = [];
+            isProcessing = false;
+
+            movesCounter.innerText = moves;
+            scoreCounter.innerText = `0 / ${actualPairs}`;
+            timerCounter.innerText = '00:00';
+            
+            // Set badge & settings UI
+            gameCatBadge.innerText = CATEGORIES[selectedCategory].label;
+            showHints = hintToggle.checked;
+
+            // Stop any running timer
+            if (timerInterval) clearInterval(timerInterval);
+            // Start Timer
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+                const secs = String(secondsElapsed % 60).padStart(2, '0');
+                timerCounter.innerText = `${mins}:${secs}`;
+            }, 1000);
+
+            // Render Arena
+            renderArena();
+
+            // Toggle views
+            lobbyScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+        }
+
+        function renderArena() {
+            cardsGrid.innerHTML = '';
+            
+            // Dynamic Grid Columns calculation for perfect viewport size
+            const count = cards.length;
+            let colsClass = 'grid-cols-3'; // default mobile
+            if (count <= 12) {
+                colsClass = 'grid-cols-3 md:grid-cols-4';
+            } else if (count <= 24) {
+                colsClass = 'grid-cols-3 md:grid-cols-6';
+            } else {
+                colsClass = 'grid-cols-4 md:grid-cols-6 lg:grid-cols-8';
+            }
+            
+            cardsGrid.className = `grid ${colsClass} gap-3 md:gap-4 justify-center max-w-4xl mx-auto`;
+
+            cards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'perspective-1000 w-full aspect-[4/5] cursor-pointer touch-manipulation select-none';
+                cardEl.dataset.id = card.id;
+
+                const isHebrew = card.lang === 'he';
+                
+                // Color configuration
+                const backBg = isHebrew 
+                    ? 'bg-gradient-to-br from-indigo-50 to-indigo-100 text-indigo-950 border-2 border-indigo-200 shadow-md' 
+                    : 'bg-gradient-to-br from-purple-50 to-purple-100 text-purple-950 border-2 border-purple-200 shadow-md';
+                
+                // Front visual helpers
+                const helperContent = showHints 
+                    ? `<div class="text-3xl md:text-4xl mb-2 filter drop-shadow-sm">${card.emoji}</div>`
+                    : `<div class="w-10 h-10 rounded-full bg-black/5 flex items-center justify-center text-sm mb-2 font-bold opacity-30">${isHebrew ? 'HE' : 'AR'}</div>`;
+
+                const textStyle = isHebrew 
+                    ? 'text-lg md:text-xl font-black text-indigo-900 leading-tight tracking-wide' 
+                    : 'text-sm md:text-base font-bold text-purple-950 leading-relaxed';
+
+                cardEl.innerHTML = `
+                    <div class="preserve-3d relative w-full h-full duration-500 rounded-2xl ${card.flipped || card.matched ? 'rotate-y-180' : ''}" style="transition: transform 0.4s ease;">
+                        
+                        <!-- CARD FRONT (HIDDEN BACKSIDE OF THE GAME) -->
+                        <div class="backface-hidden absolute inset-0 w-full h-full bg-gradient-to-br from-indigo-600 to-indigo-800 rounded-2xl flex flex-col items-center justify-center text-white border-4 border-white shadow-lg">
+                            <span class="text-3xl opacity-75">✨</span>
+                            <span class="text-xs font-bold mt-2 text-indigo-200 tracking-widest uppercase">כיתה ד'</span>
+                        </div>
+
+                        <!-- CARD BACK (REVEALED CONTENT) -->
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 w-full h-full rounded-2xl flex flex-col items-center justify-center p-2.5 text-center transition-all ${backBg} ${card.matched ? 'ring-4 ring-emerald-400 border-emerald-400 opacity-80' : ''}">
+                            ${helperContent}
+                            <span class="${textStyle}">${card.text}</span>
+                            ${isHebrew && !card.matched ? `
+                                <button class="absolute bottom-1.5 left-1.5 p-1 bg-indigo-200/50 hover:bg-indigo-200 text-indigo-800 rounded-full transition-colors text-xs w-6 h-6 flex items-center justify-center speak-btn" onclick="event.stopPropagation(); speakHebrew('${card.text}')">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+
+                    </div>
+                `;
+
+                cardEl.addEventListener('click', () => handleCardFlip(card));
+                cardsGrid.appendChild(cardEl);
+            });
+        }
+
+        function handleCardFlip(card) {
+            if (isProcessing || card.flipped || card.matched) return;
+
+            playSound('flip');
+
+            // Speak Hebrew word when revealed
+            if (card.lang === 'he') {
+                speakHebrew(card.text);
+            }
+
+            // Flip current card
+            card.flipped = true;
+            flippedCards.push(card);
+            renderArena();
+
+            // Check if two cards are opened
+            if (flippedCards.length === 2) {
+                moves++;
+                movesCounter.innerText = moves;
+                isProcessing = true;
+
+                const [card1, card2] = flippedCards;
+
+                if (card1.wordId === card2.wordId && card1.lang !== card2.lang) {
+                    // MATCH FOUND!
+                    setTimeout(() => {
+                        card1.matched = true;
+                        card2.matched = true;
+                        playSound('match');
+                        
+                        // Clear flipped state
+                        flippedCards = [];
+                        isProcessing = false;
+                        
+                        // Update scores
+                        matchedCount++;
+                        const totalPairs = cards.length / 2;
+                        scoreCounter.innerText = `${matchedCount} / ${totalPairs}`;
+
+                        renderArena();
+
+                        // Check Win
+                        if (matchedCount === totalPairs) {
+                            handleVictory();
+                        }
+                    }, 500);
+                } else {
+                    // NO MATCH
+                    setTimeout(() => {
+                        card1.flipped = false;
+                        card2.flipped = false;
+                        playSound('mismatch');
+                        flippedCards = [];
+                        isProcessing = false;
+                        renderArena();
+                    }, 1200);
+                }
+            }
+        }
+
+        function handleVictory() {
+            clearInterval(timerInterval);
+            playSound('win');
+
+            // Calculate metrics
+            const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+            const secs = String(secondsElapsed % 60).padStart(2, '0');
+            finalTime.innerText = `${mins}:${secs}`;
+            
+            finalMoves.innerText = moves;
+            
+            const idealMoves = cards.length / 2;
+            const accuracy = Math.round((idealMoves / moves) * 100);
+            finalAccuracy.innerText = `${accuracy}%`;
+
+            // Display modal
+            setTimeout(() => {
+                victoryModal.classList.remove('hidden');
+                victoryModal.querySelector('div').classList.add('scale-100');
+            }, 600);
+        }
+
+        // --- BUTTON HANDLERS ---
+        soundToggle.addEventListener('click', () => {
+            isSoundMuted = !isSoundMuted;
+            if (isSoundMuted) {
+                soundIcon.className = "fa-solid fa-volume-xmark text-lg";
+                soundToggle.className = "p-3 bg-red-100 text-red-600 rounded-full transition-colors duration-200";
+            } else {
+                soundIcon.className = "fa-solid fa-volume-high text-lg";
+                soundToggle.className = "p-3 bg-gray-100 hover:bg-indigo-100 text-indigo-700 rounded-full transition-colors duration-200";
+                initAudio();
+                playSound('flip');
+            }
+        });
+
+        startBtn.addEventListener('click', () => {
+            initAudio();
+            startNewGame();
+        });
+
+        backToLobbyBtn.addEventListener('click', () => {
+            if (timerInterval) clearInterval(timerInterval);
+            gameScreen.classList.add('hidden');
+            lobbyScreen.classList.remove('hidden');
+            playSound('flip');
+        });
+
+        resetBtn.addEventListener('click', () => {
+            startNewGame();
+            playSound('flip');
+        });
+
+        playAgainBtn.addEventListener('click', () => {
+            victoryModal.classList.add('hidden');
+            startNewGame();
+        });
+
+        closeVictoryBtn.addEventListener('click', () => {
+            victoryModal.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            lobbyScreen.classList.remove('hidden');
+        });
+
+        // Help Modal Handlers
+        helpBtn.addEventListener('click', () => {
+            helpModal.classList.remove('hidden');
+            playSound('flip');
+        });
+        const closeHelp = () => helpModal.classList.add('hidden');
+        closeHelpBtn.addEventListener('click', closeHelp);
+        closeHelpOkBtn.addEventListener('click', closeHelp);
+
+        // --- INITIALIZER ---
+        window.onload = function() {
+            initLobby();
+        }
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
